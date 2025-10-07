@@ -1,0 +1,265 @@
+﻿@page "/"
+@using SmartLink.Services
+@inject UrlService UrlService
+@inject NavigationManager Nav
+
+<style>
+    .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 3rem 1rem;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .main-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+    }
+
+    .emoji-icon {
+        font-size: 3rem;
+        display: inline-block;
+        animation: bounce 2s infinite;
+    }
+
+    @@keyframes bounce {
+        0%, 100% {
+            transform: translateY(0);
+        }
+
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    .custom-input {
+        border: 2px solid #e0e7ff;
+        border-radius: 16px;
+        padding: 1rem 1.5rem;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+    }
+
+        .custom-input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+    .custom-btn {
+        border-radius: 16px;
+        padding: 1rem 2.5rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+        .custom-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+    .result-card {
+        background: linear-gradient(135deg, #f6f8ff 0%, #f0f4ff 100%);
+        border-radius: 20px;
+        border: 2px solid #e0e7ff;
+        padding: 2rem;
+        animation: slideIn 0.5s ease;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .short-link {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #667eea;
+        text-decoration: none;
+        padding: 1rem;
+        background: white;
+        border-radius: 12px;
+        display: inline-block;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+    }
+
+        .short-link:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            color: #764ba2;
+        }
+
+    .success-badge {
+        background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 1.25rem;
+        border: none;
+        box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        animation: fadeIn 0.6s ease 0.3s both;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    .insight-text {
+        font-size: 1.05rem;
+        color: #6366f1;
+        font-weight: 500;
+        margin-top: 1rem;
+        padding: 0.75rem;
+        background: white;
+        border-radius: 10px;
+    }
+
+    .subtitle {
+        font-size: 1.2rem;
+        color: #64748b;
+        margin-bottom: 2.5rem;
+    }
+
+    .feature-icon {
+        display: inline-block;
+        font-size: 1.5rem;
+        margin-right: 0.5rem;
+    }
+</style>
+
+<div class="gradient-bg">
+    <div class="container" style="max-width: 700px">
+        <div class="glass-card p-5">
+            <div class="text-center mb-4">
+                <span class="emoji-icon">🔗</span>
+                <h1 class="main-title">SmartLink</h1>
+                <p class="subtitle">Shorten URLs with real-time analytics & AI insights</p>
+            </div>
+
+            <div class="mb-4">
+                <input @bind="longUrl"
+                       class="form-control custom-input mb-3"
+                       placeholder="Paste your long URL here..." />
+                <button @onclick="Shorten"
+                        class="btn btn-primary custom-btn w-100">
+                    ✨ Shorten URL
+                </button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(shortUrl))
+            {
+                <div class="result-card mb-4">
+                    <div class="text-center">
+                        <h5 class="mb-3" style="color: #475569; font-weight: 600;">
+                            <span class="feature-icon">🎯</span>Your Smart Link:
+                        </h5>
+                        <a href="@shortUrl" target="_blank" class="short-link">
+                            @shortUrl
+                        </a>
+                        <p class="insight-text">
+                            <span class="feature-icon">💡</span>@UrlService.GetInsight(shortUrl.Split('/').Last())
+                        </p>
+                    </div>
+                </div>
+
+                <div class="alert success-badge">
+                    <span class="feature-icon">✅</span>
+                    <strong>Success!</strong> Share this link anywhere. Every click is tracked in real time!
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private string longUrl = "https://www.linkedin.com/in/varun-debuggg/";
+    private string shortUrl = string.Empty;
+    private void Shorten()
+    {
+        if (Uri.TryCreate(longUrl, UriKind.Absolute, out _))
+        {
+            var url = UrlService.Create(longUrl);
+            shortUrl = $"{Nav.BaseUri}{url.Id}";
+        }
+    }
+}
+
+
+
+
+
+
+
+
+@* @page "/"
+@using SmartLink.Services
+@inject UrlService UrlService
+@inject NavigationManager Nav
+
+<div class="container mt-5" style="max-width: 700px">
+    <h1 class="text-center mb-4">🔗 <span class="text-primary">SmartLink</span></h1>
+    <p class="text-center text-muted">Shorten URLs with real-time analytics & AI insights</p>
+
+    <div class="input-group mb-4">
+        <input @bind="longUrl" class="form-control" placeholder="Paste your long URL here..." />
+        <button @onclick="Shorten" class="btn btn-primary">Shorten</button>
+    </div>
+
+    @if (!string.IsNullOrEmpty(shortUrl))
+    {
+        <div class="card bg-light mb-4">
+            <div class="card-body text-center">
+                <h5>Your Smart Link:</h5>
+                <a href="@shortUrl" target="_blank" class="fs-4 text-primary">@shortUrl</a>
+                <p class="mt-2 mb-0 text-muted">@UrlService.GetInsight(shortUrl.Split('/').Last())</p>
+            </div>
+        </div>
+
+        <div class="alert alert-info">
+            ✅ Share this link anywhere. Every click is tracked in real time!
+        </div>
+    }
+</div>
+
+@code {
+    private string longUrl = "https://www.linkedin.com/in/varun-debuggg/";
+    private string shortUrl = string.Empty;
+
+    private void Shorten()
+    {
+        if (Uri.TryCreate(longUrl, UriKind.Absolute, out _))
+        {
+            var url = UrlService.Create(longUrl);
+            shortUrl = $"{Nav.BaseUri}{url.Id}";
+        }
+    }
+} *@
